@@ -1,12 +1,22 @@
 import {Pool,type PoolClient} from 'pg';
 import {randomUUID} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {CanvasError} from './errors';
 import {type CanvasRepository,type CanvasConnection} from './repository';
 function connection(row:Record<string,unknown>):CanvasConnection{return {origin:String(row.origin),clientId:String(row.client_id),generation:String(row.generation),tokenBox:String(row.token_box),snapshotBox:row.snapshot_box?String(row.snapshot_box):null,lastSyncAt:row.last_sync_at?new Date(row.last_sync_at as string).toISOString():null,error:row.last_error?String(row.last_error):null};}
 export function createCanvasPool(connectionString:string,production=process.env.NODE_ENV==='production'){
  const url=new URL(connectionString);if(!['postgres:','postgresql:'].includes(url.protocol)||!url.hostname||!url.pathname.slice(1))throw new CanvasError('setup_required',503);
  const loopback=['localhost','127.0.0.1','[::1]'].includes(url.hostname);
- return new Pool({host:url.hostname,port:Number(url.port||5432),user:decodeURIComponent(url.username),password:decodeURIComponent(url.password),database:decodeURIComponent(url.pathname.slice(1)),ssl:!production&&loopback?false:{rejectUnauthorized:true},max:5,connectionTimeoutMillis:5000,idleTimeoutMillis:10000,application_name:'quillora-canvas'});
+ // Parse TLS explicitly: pg URL parsing can replace an explicit SSL object.
+ // Never allow a URL parameter to weaken chain or hostname verification.
+ for(const [name,value] of url.searchParams){
+  if(!['sslmode','sslrootcert'].includes(name)||name==='sslmode'&&value!=='verify-full'||url.searchParams.getAll(name).length!==1)throw new CanvasError('setup_required',503);
+ }
+ const root=url.searchParams.get('sslrootcert');
+ let ca:string|undefined;
+ try{if(root){if(root==='system')throw new Error();ca=readFileSync(root,'utf8');if(!ca.includes('-----BEGIN CERTIFICATE-----'))throw new Error();}}catch{throw new CanvasError('setup_required',503);}
+ const tlsRequired=production||!loopback||url.searchParams.has('sslmode')||root!==null;
+ return new Pool({host:url.hostname,port:Number(url.port||5432),user:decodeURIComponent(url.username),password:decodeURIComponent(url.password),database:decodeURIComponent(url.pathname.slice(1)),ssl:tlsRequired?{rejectUnauthorized:true,...(ca?{ca}:{})}:false,max:5,connectionTimeoutMillis:5000,idleTimeoutMillis:10000,application_name:'quillora-canvas'});
 }
 /** Every operation scopes both its SQL and transaction-local RLS identity. */
 export class PostgresCanvasRepository implements CanvasRepository{

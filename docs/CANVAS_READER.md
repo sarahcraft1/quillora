@@ -30,6 +30,62 @@ An authorized operator must review and apply [001_canvas.sql](../db/migrations/0
 
 No durable in-memory fallback is supplied. A missing configuration, database, migration or safe runtime role must be fixed by the operator rather than bypassed. Do not expose an unauthenticated Next origin as a substitute for the pilot gate.
 
+### Verified TLS configuration
+
+The Node `pg` adapter explicitly loads a PEM CA from the URL's `sslrootcert`
+parameter and keeps `rejectUnauthorized: true`, including hostname verification.
+Use `sslmode=verify-full`; weaker modes, duplicate parameters and unsupported
+query options fail closed. URL-encode the absolute certificate path. No full
+credential-bearing URL should be pasted into a terminal or committed. The
+adapter does not inherit libpq's `PGSSLROOTCERT`, and `sslrootcert=system` is
+rejected rather than interpreted as a filename. Omitting `sslrootcert` uses
+Node's default trusted roots. Explicit TLS options also enforce TLS on local
+development loopback; only unconfigured development loopback permits plain TCP.
+
+For the development Supabase Session pooler, the application username is
+`quillora_dev_runtime.<project-ref>`; administration uses `postgres.<project-ref>`.
+Keep port 5432 and the dashboard's pooler hostname. Test the actual presented
+chain before calling any downloaded CA suitable for that endpoint.
+
+Use the existing PostgreSQL 18 client with password prompting (`-W`), explicit
+`sslmode=verify-full` and `sslrootcert=<absolute certificate path>`. On success,
+run `\conninfo` and the following read-only inspection before applying a migration:
+
+```sql
+SELECT current_user, current_database();
+SELECT rolname, rolcanlogin, rolsuper, rolbypassrls, rolcreaterole, rolcreatedb
+FROM pg_roles WHERE rolname = 'quillora_dev_runtime';
+SELECT c.oid::regclass, pg_get_userbyid(c.relowner) AS owner,
+       c.relrowsecurity, c.relforcerowsecurity
+FROM pg_class c WHERE c.oid IN (
+  to_regclass('public.quillora_canvas_owners'),
+  to_regclass('public.quillora_canvas_connections'),
+  to_regclass('public.quillora_canvas_oauth_states'));
+SELECT * FROM pg_policies
+WHERE schemaname='public' AND tablename LIKE 'quillora_canvas_%';
+SELECT table_name, privilege_type FROM information_schema.role_table_grants
+WHERE grantee='quillora_dev_runtime';
+SELECT indexname, indexdef FROM pg_indexes
+WHERE schemaname='public' AND tablename LIKE 'quillora_canvas_%';
+```
+
+Inspect existing columns, constraints, role memberships and schema/database
+privileges too. The migration's `IF NOT EXISTS` does not validate an existing
+table's compatibility. Do not rerun it blindly: it replaces three named policies.
+After reviewing the actual development schema, apply only missing compatible
+objects with the administration connection. Runtime needs database CONNECT,
+schema USAGE and SELECT/INSERT/UPDATE/DELETE on the three named tables, not
+schema CREATE, table ownership or role membership that grants bypass powers.
+Use psql's `\password quillora_dev_runtime` for any required private password
+entry, never a plaintext ALTER ROLE command or command-line password.
+
+Accept RLS only after connecting as the actual runtime login and using synthetic
+owners in a rollback-only transaction: insert both owners under their respective
+transaction-local contexts, verify each sees only itself, verify cross-owner
+INSERT/UPDATE are denied, and verify an unset context sees nothing. Roll back
+all fixtures. Also verify the runtime cannot assume a bypass role. These checks
+have not been executed against the development database in this session.
+
 ## Data and request boundaries
 
 - Token input is sent in a same-origin JSON request body, cleared from the form, and never placed in local storage, URLs, research backups or returned DTOs. Tokens and server snapshots use AES-256-GCM authenticated by owner, institution origin and purpose.
