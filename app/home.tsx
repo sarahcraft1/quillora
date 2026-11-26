@@ -17,6 +17,7 @@ import {DEFAULT_PREFERENCES,readPreferences,persistPreferences,type Preferences}
 import {recordWorkActivity} from '../lib/desk';
 import Backup, {exportWork} from './backup';
 import {persistWorkLocked} from '../lib/storage';
+import {watchAccountChanges} from '../lib/account-events';
 import {loadCloudWork,saveCloudWork} from '../lib/cloud-work';
 import Checklist from './checklist';
 import {Search,Bookmark,ArrowUpRight,ArrowRight,Plus,Feather,FileText,Upload,Check,ChevronDown,X,BookOpen,SlidersHorizontal,Copy,LoaderCircle} from 'lucide-react';
@@ -66,6 +67,7 @@ useEffect(()=>{let cancelled=false;
 useEffect(()=>{if(!saving&&!pendingSave&&!draftDirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[saving,pendingSave,draftDirty]);
 const [identityBlocked,setIdentityBlocked]=useState(false);const [sessionReady,setSessionReady]=useState(!verifySession);
 const sessionValid=useCallback(async()=>{if(!verifySession)return true;try{const r=await fetch('/api/session',{cache:'no-store'});const d=await r.json();if(r.ok&&d.storageKey===storageKey)return true;}catch{/* Fail closed while offline. */}setIdentityBlocked(true);return false;},[verifySession,storageKey]);
+useEffect(()=>{if(!cloud)return;return watchAccountChanges(()=>{setIdentityBlocked(true);void sessionValid();});},[cloud,sessionValid]);
 useEffect(()=>{if(!verifySession)return;void sessionValid().then(ok=>{if(ok)setSessionReady(true);});const check=()=>{if(document.visibilityState==='visible')void sessionValid();};document.addEventListener('visibilitychange',check);const timer=setInterval(check,30000);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',check);};},[sessionValid,verifySession]);
 async function write(next:Work){if(!cloud||next!==pendingSave)next=recordWorkActivity(workRef.current,next);if(!await sessionValid()){if(cloud)setPendingSave(next);return false;}if(saveInFlight.current)return false;saveInFlight.current=true;setSaving(true);let result;try{if(cloud){
  const raw=JSON.stringify(next);

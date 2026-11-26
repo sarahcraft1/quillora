@@ -6,7 +6,8 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "test:accounts": "node scripts/verify-account-security.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

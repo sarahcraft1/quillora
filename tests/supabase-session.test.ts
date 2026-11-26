@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {NextRequest} from 'next/server';
 import {requestGate} from '../lib/access-gate';
 import {configuredOrigin} from '../utils/supabase/middleware';
-const env={NODE_ENV:'production',QUILLORA_AUTH_MODE:'supabase',NEXT_PUBLIC_SUPABASE_URL:'https://synthetic.supabase.co',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic',QUILLORA_PUBLIC_ORIGIN:'https://desk.example.invalid'};
+const env={QUILLORA_REQUIRE_ACTIVE_SESSION:'true',NODE_ENV:'production',QUILLORA_AUTH_MODE:'supabase',NEXT_PUBLIC_SUPABASE_URL:'https://synthetic.supabase.co',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic',QUILLORA_PUBLIC_ORIGIN:'https://desk.example.invalid'};
 const request=(path:string,extra:Record<string,string>={},method='GET')=>new NextRequest(env.QUILLORA_PUBLIC_ORIGIN+path,{method,headers:{host:'desk.example.invalid','x-quillora-storage-key':'forged','cf-access-jwt-assertion':'forged',...extra}});
 test('Supabase gate strips forged owner headers, protects pages/APIs and preserves no-store on redirects',async()=>{
  const page=await requestGate(request('/'),env);assert.equal(page.status,307);assert.equal(page.headers.get('location'),env.QUILLORA_PUBLIC_ORIGIN+'/auth');assert.equal(page.headers.get('cache-control'),'private, no-store');
