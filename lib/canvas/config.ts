@@ -4,6 +4,9 @@ export const CANVAS_SCOPES=['url:GET|/api/v1/users/:id','url:GET|/api/v1/courses
 export type CanvasInstitution={origin:string;name:string;personalTokens:boolean;clientId?:string;clientSecret?:string};
 export type CanvasConfig={institutions:CanvasInstitution[];key:Buffer;publicOrigin:string;databaseUrl:string};
 export function canvasConfig(env:Record<string,string|undefined>=process.env):CanvasConfig|null{
+ // Personal-token connections are a controlled development test path only.
+ // Production must wait for approved OAuth and live acceptance.
+ if(env.NODE_ENV==='production')return null;
  try{
   if(!env.QUILLORA_CANVAS_INSTITUTIONS||!env.QUILLORA_CANVAS_TOKEN_KEY||!env.QUILLORA_DATABASE_URL||!env.QUILLORA_PUBLIC_ORIGIN)return null;
   const publicUrl=new URL(env.QUILLORA_PUBLIC_ORIGIN);if(publicUrl.protocol!=='https:'||publicUrl.origin!==env.QUILLORA_PUBLIC_ORIGIN||publicUrl.username||publicUrl.password)return null;

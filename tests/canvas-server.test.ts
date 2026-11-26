@@ -108,6 +108,7 @@ test('local credentials fail closed and missing verified-account configuration e
 test('PAT configuration requires explicit institution approval and server-only key/database/HTTPS origin',()=>{
  const configured={QUILLORA_CANVAS_INSTITUTIONS:JSON.stringify([{origin,name:'Example College',personalTokens:true}]),QUILLORA_CANVAS_TOKEN_KEY:config.key.toString('base64'),QUILLORA_DATABASE_URL:config.databaseUrl,QUILLORA_PUBLIC_ORIGIN:config.publicOrigin};
  assert.equal(canvasConfig(configured)?.institutions[0].personalTokens,true);
+ assert.equal(canvasConfig({...configured,NODE_ENV:'production'}),null,'production never enables personal-token storage');
  assert.equal(canvasConfig({...configured,QUILLORA_CANVAS_INSTITUTIONS:JSON.stringify([{origin,name:'No explicit approval'}])}),null);
  for(const field of Object.keys(configured))assert.equal(canvasConfig({...configured,[field]:''}),null);
  assert.equal(canvasConfig({...configured,QUILLORA_PUBLIC_ORIGIN:'http://localhost:3035'}),null);
@@ -120,4 +121,18 @@ test('mocked SQL adapter refuses privileged roles and missing forced RLS before 
   const repository=new PostgresCanvasRepository({connect:async()=>client} as unknown as Pool);
   await assert.rejects(repository.read(owner),{code:'setup_required'});assert.ok(queries.includes('ROLLBACK'));assert.ok(!queries.some(q=>q.startsWith('SELECT * FROM')));assert.equal(released,true);
  }
+});
+
+
+test('production refuses Canvas personal-token configuration before any repository or credential operation',async()=>{
+ const configured={...env,QUILLORA_CANVAS_INSTITUTIONS:JSON.stringify(config.institutions),QUILLORA_CANVAS_TOKEN_KEY:config.key.toString('base64'),QUILLORA_DATABASE_URL:config.databaseUrl,QUILLORA_PUBLIC_ORIGIN:config.publicOrigin};
+ let calls=0;
+ const dependencies={env:configured,verify:async()=>({subject:'synthetic',storageKey:owner}),service:()=>{calls++;return mockedService().service;}};
+ const status=await canvasHttp(request(),'status',dependencies);
+ assert.equal(status.status,200);assert.equal((await status.json()).available,false);
+ for(const operation of ['connect','refresh','disconnect'] as const){
+  const response=await canvasHttp(request(operation==='disconnect'?'DELETE':'POST',{storageKey:owner,token:'synthetic-private-token'}),operation,dependencies);
+  assert.equal(response.status,503);assert.ok(!(await response.text()).includes('synthetic-private-token'));
+ }
+ assert.equal(calls,0);
 });

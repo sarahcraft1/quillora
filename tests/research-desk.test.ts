@@ -9,6 +9,8 @@ import {activityDate,latestAssignment,recordWorkActivity,researchProgress} from 
 const seed:Work=JSON.parse(readFileSync('tests/fixtures/checklist-workflow.json','utf8'));
 async function mount(initial:Work=seed,initialPreferences:string|null=null){
  const dom=new JSDOM('<div id="root"></div>',{url:'http://localhost/'}),originals=new Map<string,PropertyDescriptor|undefined>();let raw=JSON.stringify(initial),writes=0,fail=false,preferences=initialPreferences,scratchpad:string|null=null;
+ originals.set('fetch',Object.getOwnPropertyDescriptor(globalThis,'fetch'));
+ globalThis.fetch=(async()=>Response.json({storageKey:STORAGE_KEY,available:false,reason:'setup_required',connected:false,institutions:[],snapshot:null})) as typeof fetch;
  const storage={getItem:(key:string)=>key===STORAGE_KEY?raw:key===STORAGE_KEY+':preferences'?preferences:key===STORAGE_KEY+':quick-notes'?scratchpad:null,setItem:(key:string,value:string)=>{if(key===STORAGE_KEY+':preferences'){preferences=value;return;}if(key===STORAGE_KEY+':quick-notes'){scratchpad=value;return;}assert.equal(key,STORAGE_KEY);if(fail)throw new DOMException('Simulated full storage','QuotaExceededError');raw=value;writes++;}};
  for(const [k,v] of Object.entries({window:dom.window,self:dom.window,document:dom.window.document,navigator:dom.window.navigator,HTMLElement:dom.window.HTMLElement,React,IS_REACT_ACT_ENVIRONMENT:true,localStorage:storage})){originals.set(k,Object.getOwnPropertyDescriptor(globalThis,k));Object.defineProperty(globalThis,k,{value:v,configurable:true,writable:true});}
  const {createRoot}=await import('react-dom/client');const container=dom.window.document.getElementById('root')!,root=createRoot(container);await act(async()=>root.render(React.createElement(Home)));

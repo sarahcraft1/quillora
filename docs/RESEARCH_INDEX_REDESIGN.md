@@ -34,7 +34,7 @@ Citation formatting, clipboard implementation, Crossref adapters, academic model
 Intended address: http://127.0.0.1:3020/ . Access is currently blocked in this tool session. From a normal authorized PowerShell terminal, the existing preview source copy can be started with:
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\sarah\OneDrive\Desktop\portfolio\quillora\citation-release\.qa-output\mla-build-validation'
+Set-Location -LiteralPath '<quillora-checkout>/.qa-output/mla-build-validation'
 $env:QUILLORA_ACCESS_MODE='local'
 npm.cmd run dev -- --port 3020
 ```

@@ -2,7 +2,7 @@
 
 Academic source discovery using Next.js App Router, TypeScript, Tailwind, and Crossref.
 
-**Development continuity:** Read [AGENTS.md](AGENTS.md), [ROADMAP.md](ROADMAP.md), and the [VS Code handoff](docs/VS_CODE_HANDOFF.md) before resuming work. V2.6 is preserved in `43f0a67`; V2.7 Canvas integration remains unfinished in the existing local checkout and is not available in the UI. Complete that bounded integration before starting another major feature. Hosting, paid provisioning and deployment remain paused.
+**Beta stabilization:** Continue the existing V2 research desk. Canvas integration, additional personalization and new AI features are deferred. Canvas personal-token configuration is refused in production. Public accounts and cloud research sync are not implemented; production remains fail-closed behind the existing verified private-pilot gate. See [current beta status](docs/BETA_STATUS.md) for verification and deployment blockers.
 
 See the [feature audit and earlier validation](docs/LOCAL_FUNCTIONAL_AUDIT.md) and [local-first persistence decision](docs/LOCAL_PERSISTENCE_DECISION.md) for historical context and data safeguards. Assignment notes/names are edited in Continue research and saved with Save assignment details; backups include notes. Older hosting proposals are historical preparation, not authorization to proceed.
 

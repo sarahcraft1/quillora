@@ -13,6 +13,7 @@ COPY --from=build --chown=node:node /app/package*.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build --chown=node:node /app/next.config.mjs ./
+COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/scripts/rubric-worker.mjs ./scripts/rubric-worker.mjs
 USER node
 EXPOSE 10000
