@@ -21,4 +21,3 @@ test('account recovery-copy removal requires confirmation and preserves other pr
   assert.match(container.querySelector('[role="status"]')!.textContent!,/Browser research copy removed/);
  }finally{await act(async()=>root.unmount());dom.window.close();for(const [name,value] of originals){if(value)Object.defineProperty(globalThis,name,value);else Reflect.deleteProperty(globalThis,name);}}
 });
-
