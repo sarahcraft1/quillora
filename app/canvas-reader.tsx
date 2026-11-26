@@ -20,11 +20,12 @@ function dueLabel(item:CanvasAssignment,timeZone:string){return item.dueAt?'Due 
 const submissionLabels={unsubmitted:'Not submitted',submitted:'Submitted',pending_review:'Pending review',graded:'Graded'};
 
 /** Canvas credentials live only in an in-flight request and the server vault. */
-export function useCanvasReader(storageKey:string){
+export function useCanvasReader(storageKey:string,enabled=true){
  const [status,setStatus]=useState<CanvasStatus|null>(null),[loading,setLoading]=useState(true),[pending,setPending]=useState<string|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const requestId=useRef(0),activeKey=useRef(storageKey),busy=useRef(false);
  activeKey.current=storageKey;
  const request=useCallback(async(method:'GET'|'POST'|'DELETE',path='/api/canvas',body?:Record<string,string>,action?:string)=>{
+  if(!enabled)return false;
   if(method!=='GET'&&busy.current)return false;
   if(method!=='GET')busy.current=true;
   const id=++requestId.current,key=storageKey;
@@ -44,9 +45,9 @@ export function useCanvasReader(storageKey:string){
    return true;
   }catch{if(id===requestId.current&&key===activeKey.current)setError(connectionFailure);return false;}
   finally{if(method!=='GET')busy.current=false;if(id===requestId.current&&key===activeKey.current){setLoading(false);setPending(null);}}
- },[storageKey]);
+ },[storageKey,enabled]);
  const load=useCallback(()=>request('GET'),[request]);
- useEffect(()=>{setStatus(null);setPending(null);busy.current=false;void load();return()=>{requestId.current++;};},[load]);
+ useEffect(()=>{setStatus(null);setPending(null);busy.current=false;if(enabled)void load();else setLoading(false);return()=>{requestId.current++;};},[load,enabled]);
  return {status:status?.storageKey===storageKey?status:null,loading,pending,error,notice,load,connect:(institutionUrl:string,token:string)=>request('POST','/api/canvas',{institutionUrl,token},'Connecting Canvas'),refresh:()=>request('POST','/api/canvas/refresh',{},'Refreshing Canvas'),disconnect:()=>request('DELETE','/api/canvas',{},'Disconnecting Canvas')};
 }
 export type CanvasReader=ReturnType<typeof useCanvasReader>;

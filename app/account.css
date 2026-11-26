@@ -1,0 +1,7 @@
+/* Account entry reuses the desk palette and form controls. */
+.account-page{min-height:100dvh;display:grid;place-items:center;padding:clamp(1rem,5vw,4rem);background:var(--bg,#f6f5ef)}
+.account-card{width:100%;max-width:32rem;position:relative;margin:0;max-height:none;overflow:visible}
+.account-card h1{font:clamp(2rem,6vw,3rem)/1.15 Georgia,serif;margin:1rem 0}
+.account-card p{line-height:1.6}.account-card form,.account-actions{display:grid;gap:1rem;margin-top:1.25rem}.account-card input{width:100%;min-width:0}.account-card label{display:grid;gap:.5rem}.account-actions a{text-align:center}.account-card .eyebrow{display:flex;align-items:center;gap:.5rem}
+
+.account-card input{border:1px solid var(--line,#c9ccbf);border-radius:.5rem;background:var(--surface,#fff);padding:.8rem 1rem;font:inherit;color:inherit}.account-card input:focus-visible{outline:2px solid var(--accent,#52664a);outline-offset:2px}

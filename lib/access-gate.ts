@@ -1,9 +1,11 @@
 import {NextRequest,NextResponse} from 'next/server';
+import {updateSession} from '../utils/supabase/middleware';
 import {accessConfig,localDevelopment,verifyAccess} from './access';
 export function validPublicOrigin(value:string|undefined){try{if(!value)return null;const url=new URL(value);return url.protocol==='https:'&&url.origin===value&&!url.username&&!url.password?value:null;}catch{return null;}}
 export async function requestGate(req:NextRequest,env:Record<string,string|undefined>=process.env,verify:typeof verifyAccess=verifyAccess){
  const headers=new Headers(req.headers);headers.delete('x-quillora-storage-key');
  if(req.nextUrl.pathname==='/api/health')return NextResponse.next({request:{headers}});
+ if(env.QUILLORA_AUTH_MODE==='supabase')return updateSession(req,env);
  const publicOrigin=validPublicOrigin(env.QUILLORA_PUBLIC_ORIGIN);
  let storageKey:string;
  if(localDevelopment(env))storageKey='quillora-work:local';

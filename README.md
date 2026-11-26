@@ -2,7 +2,7 @@
 
 Academic source discovery using Next.js App Router, TypeScript, Tailwind, and Crossref.
 
-**Beta stabilization:** Continue the existing V2 research desk. Canvas integration, additional personalization and new AI features are deferred. Canvas personal-token configuration is refused in production. Public accounts and cloud research sync are not implemented; production remains fail-closed behind the existing verified private-pilot gate. See [current beta status](docs/BETA_STATUS.md) for verification and deployment blockers.
+**Beta stabilization:** Continue the existing V2 research desk. Canvas integration, additional personalization and new AI features are deferred. Canvas personal-token configuration is refused in production. Optional Supabase accounts and owner-isolated cloud research are implemented. Read [Supabase setup](docs/SUPABASE_AUTH_STORAGE.md) before enabling this mode; private-pilot/local modes remain available. No public deployment is authorized. See [current beta status](docs/BETA_STATUS.md) for verification and deployment blockers.
 
 See the [feature audit and earlier validation](docs/LOCAL_FUNCTIONAL_AUDIT.md) and [local-first persistence decision](docs/LOCAL_PERSISTENCE_DECISION.md) for historical context and data safeguards. Assignment notes/names are edited in Continue research and saved with Save assignment details; backups include notes. Older hosting proposals are historical preparation, not authorization to proceed.
 

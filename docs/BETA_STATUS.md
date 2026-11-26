@@ -1,5 +1,7 @@
 # Beta stabilization — November 25, 2026
 
+> Superseded for Supabase status by [the November 26 account/storage integration](SUPABASE_AUTH_STORAGE.md). The earlier audit below is retained as historical evidence.
+
 This continues the existing V2 application. It is a local beta candidate, not an approved public multi-user release. Canvas OAuth, personalization additions and AI features are deferred by the current task.
 
 ## Repository and GitHub check

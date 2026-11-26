@@ -8,7 +8,7 @@ Reuse current components, data structures, assets, and styling. Prefer small, re
 
 ## Actual architecture
 
-This is a single Next.js App Router project using TypeScript and React. There is no separate deployed backend or complete public account system.
+This is a single Next.js App Router project using TypeScript and React. There is no separate deployed backend. Optional Supabase email/password accounts and per-owner cloud research are implemented; see `docs/SUPABASE_AUTH_STORAGE.md` for live acceptance limits.
 
 | Path | Responsibility |
 | --- | --- |
@@ -53,14 +53,16 @@ Open `http://127.0.0.1:3035/`. Reuse an existing healthy server rather than laun
 - Preserve Crossref discovery, PDF/DOCX rubric extraction, saved original source metadata, assignment details, manually checked requirements, source-attributed notes/evidence, reading status, citation dialogs, and rich/plain/manual copy recovery.
 - Citation support has documented limits. Do not claim all citation styles/source types, peer review, full-text availability, or WCAG compliance have been certified.
 - My Desk, Classes and Research are the three main destinations. Assignment areas reuse Overview, Discover, Sources & citations, Notes & evidence and Reading shelf. Preserve resume behavior and unsaved-edit/save-conflict guards.
-- Research is a browser-local `Work` document. Use the existing validation, compare-before-write, Web Locks coordination, version-1 backup and non-destructive merge paths. Never clear site data, replace research, silently assign legacy work to an account, or discard uncommitted changes to make a task easier.
+- Research uses the existing `Work` document. Local/pilot mode is browser-local; explicit Supabase mode stores it per verified owner with atomic revision checks, a user/project-scoped browser cache and explicit backup migration. Use the existing validation, compare-before-write, Web Locks coordination, version-1 backup and non-destructive merge paths. Never clear site data, replace research, silently assign legacy work to an account, or discard uncommitted changes to make a task easier.
 - Preferences are separate at `storageKey + ':preferences'`. Preserve Scholarly, Bookish and After Hours, motto/bulletin/identity, presets, staged Apply/Discard and Return to default. New optional preferences must remain compatible with saved values.
 - Quick Notes uses `storageKey + ':quick-notes'`, a separate versioned scratchpad with a 20,000-character limit. Keep autosave, conflict/error recovery, copy, clear confirmation, minimize and Escape behavior. Academic backups do not include this scratchpad; preserve that disclosure.
 - Buddy animation is optional, has still-image/reduced-motion support, and must not obscure research or invent academic accomplishments.
 
 ## Multi-user and Canvas boundaries
 
-The current pilot gate verifies signed Cloudflare Access claims and derives a namespace from issuer and subject. Local mode deliberately uses a shared `quillora-work:local` namespace and is permitted only in development. Browser namespaces are not a server account database, encryption boundary, public sign-up system, or cross-device synchronization service.
+When `QUILLORA_AUTH_MODE=supabase`, middleware refreshes Supabase cookies and verifies users; server pages/session/work APIs independently verify users with `getUser()`. `/api/work` never trusts a submitted owner or middleware header. Cloud writes require same-origin requests, a matching verified namespace, validated research and an expected revision. Preferences/Quick Notes remain per-user browser-local. No service-role key is needed by the app.
+
+The preserved pilot gate verifies signed Cloudflare Access claims and derives a namespace from issuer and subject. Local mode deliberately uses a shared `quillora-work:local` namespace and is permitted only in development. Browser namespaces are not a server account database, encryption boundary, public sign-up system, or cross-device synchronization service.
 
 All new account/integration work must isolate independent users. Derive ownership from a verified server identity. Never authorize through a submitted owner ID, an email string alone, an unverified header, or a browser storage key. Reject stale-session operations. Keep browser research, preferences, and scratchpads separate per identity and preserve explicit migration/recovery choices.
 

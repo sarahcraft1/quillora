@@ -1,2 +1,4 @@
+import {verifiedUser} from '../../../utils/supabase/server';
+import {supabaseConfig,supabaseStorageKey} from '../../../utils/supabase/config';
 import {NextResponse} from 'next/server';
-export async function GET(req:Request){const storageKey=req.headers.get('x-quillora-storage-key');return NextResponse.json(storageKey?{storageKey}:{error:'Access required.'},{status:storageKey?200:401,headers:{'Cache-Control':'private, no-store'}});}
+export async function GET(req:Request){if(process.env.QUILLORA_AUTH_MODE==='supabase'){try{const {user}=await verifiedUser();return NextResponse.json(user?{storageKey:supabaseStorageKey(supabaseConfig().url,user.id)}:{error:'Sign in to continue.'},{status:user?200:401,headers:{'Cache-Control':'private, no-store'}});}catch{return NextResponse.json({error:'Session could not be verified.'},{status:401,headers:{'Cache-Control':'no-store'}});}}const storageKey=req.headers.get('x-quillora-storage-key');return NextResponse.json(storageKey?{storageKey}:{error:'Access required.'},{status:storageKey?200:401,headers:{'Cache-Control':'private, no-store'}});}
