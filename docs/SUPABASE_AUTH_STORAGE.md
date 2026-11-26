@@ -62,3 +62,14 @@ The production build/TypeScript check and rendered account page are checked sepa
 - Rendered account entry/signup inspected on the desktop and at 375px; input outlines were corrected during visual review. Full theme/device acceptance remains open.
 - Live hosted account creation/confirmation, login/logout/recovery and two-account application cloud acceptance still require user-controlled test accounts. No password was requested in chat, no test account was fabricated and no confirmation-email safeguard was disabled.
 - No push, merge, public deployment, paid provisioning or new Supabase project.
+
+
+## Live account acceptance — November 26
+
+The owner signed in privately through the local application; no password or session token was requested, copied or logged. The workspace loaded from the authenticated account.
+
+A clearly labeled synthetic assignment, `Quillora cloud verification — test only`, was created in an initially empty account. Verified through the real UI: assignment/question creation; saved assignment notes; pasted/confirmed APA/source-count/date requirements; live Crossref discovery; a source saved/linked to the assignment; formatted APA and MLA citation copying; one manually checked requirement; and a source-attributed evidence note. The checkbox UI reflects a save only after the cloud confirms it, so browser automation's immediate checked-state assertion initially ran ahead of the network; a subsequent read confirmed success without a duplicate click.
+
+After a full reload the assignment, source, checked requirement and source note remained. An independent authenticated read of `/api/work` confirmed revision 8, one saved source, the checked requirement, the synthetic assignment note and the source note. The read reported only test-result booleans/counts, not user identifiers, tokens or private research. The test assignment remains labeled in the account; it was not deleted or mixed with pre-existing research.
+
+Two misleading browser-only note messages were corrected after this live test. Appearance and Quick Notes remain correctly described as browser-local. Live two-account/multi-device isolation, password recovery/email delivery, logout/revocation and long-running session refresh remain separate acceptance work; SQL owner-isolation and stale-session tests are passing but do not certify those live flows. No public deployment or GitHub synchronization was performed.
