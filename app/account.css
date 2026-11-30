@@ -5,3 +5,6 @@
 .account-card p{line-height:1.6}.account-card form,.account-actions{display:grid;gap:1rem;margin-top:1.25rem}.account-card input{width:100%;min-width:0}.account-card label{display:grid;gap:.5rem}.account-actions a{text-align:center}.account-card .eyebrow{display:flex;align-items:center;gap:.5rem}
 
 .account-card input{border:1px solid var(--line,#c9ccbf);border-radius:.5rem;background:var(--surface,#fff);padding:.8rem 1rem;font:inherit;color:inherit}.account-card input:focus-visible{outline:2px solid var(--accent,#52664a);outline-offset:2px}
+
+/* Release status appears alongside the existing wordmark. */
+.beta-label{font:600 .625rem/1.15 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line,#c9ccbf);border-radius:999px;padding:.15rem .35rem}
